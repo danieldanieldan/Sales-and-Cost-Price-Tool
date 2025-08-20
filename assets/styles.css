@@ -1,0 +1,630 @@
+/* ===============================
+   Global Reset & Tokens
+   =============================== */
+
+   * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+      Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+  }
+  
+  :root {
+    /* Core palette */
+    --bg: #0b0f1a;
+    --surface: #000000;
+    --surface-soft: rgba(0, 0, 0, 0.1);
+    --surface-lift: rgba(0, 0, 0, 0.3);
+    --text: #e0e0e0;
+    --text-weak: rgba(255, 255, 255, 0.5);
+    --divider: rgba(255, 255, 255, 0.1);
+    --border: #ffffff;
+    --border-weak: #ffffff22;
+    --accent: #a855f7;
+    --accent-weak: #c084fc;
+    --success: #2ecc71;
+  
+    /* Extras */
+    --shadow-strong: 0 12px 40px rgba(0, 0, 0, 0.6);
+    --shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+    --shadow-soft: 0 4px 12px rgba(0, 0, 0, 0.3);
+    --shadow-tooltip: 0 6px 12px rgba(0, 0, 0, 0.4);
+    --ring: 0 0 6px rgba(168, 85, 247, 0.4);
+    --ring-strong: 0 0 40px rgba(168, 85, 247, 0.4);
+  }
+  
+  /* ===============================
+     Base Layout
+     =============================== */
+  
+  html,
+  body {
+    height: 100%;
+    background-color: var(--bg);
+    color: var(--text);
+    position: relative;
+    overflow-x: hidden;
+  }
+  
+  /* Decorative blobs behind content */
+  body::before,
+  body::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    border-radius: 50%;
+    filter: blur(100px);
+    pointer-events: none;
+  }
+  body::before {
+    top: -10%;
+    left: -10%;
+    width: 40vw;
+    height: 40vw;
+    background: radial-gradient(circle at 30% 30%, rgba(255, 180, 0, 0.5), rgba(255, 180, 0, 0) 60%);
+  }
+  body::after {
+    top: 5%;
+    right: -10%;
+    width: 35vw;
+    height: 35vw;
+    background: radial-gradient(circle at 40% 40%, rgba(120, 80, 255, 0.6), rgba(120, 80, 255, 0) 60%);
+  }
+  
+  /* Keep app above decorative blobs */
+  #_dash-app-content {
+    position: relative;
+    z-index: 1;
+  }
+  
+  /* ===============================
+     Containers
+     =============================== */
+  
+  .app-container {
+    max-width: 600px;
+    width: 95%;
+    padding: 20px 40px 30px 40px;
+    border-radius: 0;
+    backdrop-filter: blur(14px);
+    background: var(--surface);
+    box-shadow: var(--shadow-strong);
+    border: 1px solid var(--border);
+  }
+  
+  .app-container-wrapper {
+    padding: 40px;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  .tool-box {
+    width: 600px;
+    padding: 20px 40px 30px 40px;
+    border-radius: 0;
+    backdrop-filter: blur(14px);
+    background: var(--surface-soft);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    align-self: center;
+    position: relative;
+  }
+  
+  /* ===============================
+     Headings & Header
+     =============================== */
+  
+  .header {
+    text-align: left;
+    padding: 0 0 30px 0;
+    border-radius: 0;
+    border-bottom: 1px solid var(--divider);
+    margin: 0;
+  }
+  
+  .app-title {
+    font-size: 3em;
+    font-weight: 700;
+    padding: 0 0 20px 0;
+    letter-spacing: 0.5px;
+    color: #ffffff;
+    margin: 0;
+  }
+  
+  /* Divider line after titles inside header blocks */
+  .header > div {
+    height: 1px;
+    background-color: #333;
+  }
+  
+  /* ===============================
+     Upload Box
+     =============================== */
+  
+  .upload-box {
+    border: 1px dashed var(--accent);
+    padding: 40px;
+    text-align: center;
+    background: var(--surface-soft);
+    border-radius: 0;
+    color: var(--text);
+    font-size: 1em;
+    transition: all 0.3s ease-in-out;
+    cursor: pointer;
+    margin-bottom: 30px;
+  }
+  .upload-box:hover,
+  .upload-box.dragover {
+    box-shadow: 0 6px 20px rgba(168, 85, 247, 0.4);
+    background: var(--surface-soft);
+    border-color: var(--accent-weak);
+  }
+  .upload-link {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: underline;
+    transition: color 0.3s;
+  }
+  .upload-link:hover {
+    color: var(--accent-weak);
+  }
+  
+  /* ===============================
+     Inputs & Tooltip (generic)
+     =============================== */
+  
+  .input-box {
+    width: 100%;
+    padding: 14px;
+    font-size: 1em;
+    border: 1px solid var(--border-weak);
+    background: #0d0d0d;
+    color: var(--text);
+    border-radius: 0;
+    transition: all 0.3s ease-in-out;
+    margin-bottom: 0;
+    flex: 1;
+  }
+  .input-box::placeholder {
+    color: var(--text-weak);
+  }
+  .input-box:focus {
+    border-color: var(--accent);
+    background: #111111;
+    outline: none;
+  }
+  
+  /* Generic tooltip outside inputs (kept; earlier in cascade) */
+  .tooltip-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-left: 8px;
+    cursor: pointer;
+  }
+  .tooltip-icon {
+    font-size: 18px;
+    color: var(--accent);
+    transition: transform 0.2s ease;
+  }
+  .tooltip-container:hover .tooltip-icon {
+    transform: scale(1.1);
+  }
+  .tooltip-content {
+    visibility: hidden;
+    opacity: 0;
+    width: max-content;
+    max-width: 280px;
+    background-color: #1a1a1a;
+    color: #f0f0f0;
+    padding: 12px 16px;
+    border-radius: 0;
+    position: absolute;
+    top: -12px;
+    right: 30px;
+    transform: translateY(-100%);
+    z-index: 1000;
+    font-size: 13.5px;
+    font-style: italic;
+    box-shadow: var(--shadow-tooltip);
+    line-height: 1.4;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    text-align: left;
+  }
+  .tooltip-container:hover .tooltip-content {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(-110%);
+  }
+  
+  /* ===============================
+     Input-with-icon (inside input variant)
+     Later rules intentionally override generic tooltip above.
+     =============================== */
+  
+  .input-box-with-icon {
+    width: 100%;
+    padding: 14px 40px 14px 14px;
+    font-size: 1em;
+    border: 1px solid var(--border-weak);
+    background: #0d0d0d;
+    color: var(--text);
+    border-radius: 0;
+    transition: all 0.3s ease-in-out;
+    margin-bottom: 0;
+    box-sizing: border-box;
+  }
+  .input-box-with-icon::placeholder {
+    color: var(--text-weak);
+  }
+  .input-box-with-icon:focus {
+    border-color: var(--accent);
+    background: #111111;
+    outline: none;
+  }
+  
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 30px;
+    flex-wrap: nowrap;
+  }
+  
+  .input-wrapper {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    max-width: calc(100% - 140px);
+  }
+  
+  /* Inside-input icon */
+  .tooltip-icon.inside-input {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    transform: translateY(-50%);
+    font-size: 16px;
+    color: var(--accent);
+    cursor: pointer;
+    z-index: 2;
+  }
+  
+  /* Inside-input container repositions tooltip (overrides generic) */
+  .tooltip-container {
+    position: absolute;
+    right: 36px;
+    top: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+  }
+  .tooltip-content {
+    visibility: hidden;
+    opacity: 0;
+    width: max-content;
+    max-width: 280px;
+    background-color: #1a1a1a;
+    color: #f0f0f0;
+    padding: 12px 16px;
+    border-radius: 0;
+    position: absolute;
+    top: -12px;
+    right: 0;
+    transform: translateY(-100%);
+    z-index: 1000;
+    font-size: 13.5px;
+    font-style: italic;
+    box-shadow: var(--shadow-tooltip);
+    line-height: 1.4;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    text-align: left;
+  }
+  .tooltip-container:hover .tooltip-content {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(-110%);
+  }
+  
+  /* ===============================
+     Buttons
+     =============================== */
+  
+  .button-group {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 30px;
+  }
+  
+  .button {
+    padding: 14px 32px;
+    font-size: 1em;
+    border-radius: 0;
+    border: 1px solid #ffffff66;
+    font-weight: 300;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    background: var(--surface-soft);
+    color: #f0f0f0;
+    box-shadow: var(--shadow-soft);
+  }
+  .button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(168, 85, 247, 0.4);
+    border-color: var(--accent);
+    color: #ffffff;
+    background: var(--surface-lift);
+  }
+  .button.danger {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000000;
+    font-weight: 600;
+  }
+  .button.danger:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .button.primary {
+    background: var(--surface-lift);
+  }
+  .button.secondary {
+    background: var(--surface-lift);
+  }
+  .button.secondary:hover {
+    background: #0b070f;
+    border-color: var(--accent);
+  }
+  .button.save {
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+  .full-width {
+    width: 100%;
+  }
+  
+  /* ===============================
+     Links
+     =============================== */
+  
+  .link {
+    margin-top: 20px;
+    color: var(--accent);
+  }
+  .link:hover {
+    text-shadow: 0 0 8px rgba(168, 85, 247, 1);
+  }
+  
+  /* ===============================
+     Flex wrappers / misc
+     =============================== */
+  
+  #sales-upload-container {
+    transition: flex-basis 0.3s ease;
+  }
+  
+  .dropdown-contianer {
+    /* NOTE: class name preserved as-is (typo in original) */
+    margin-top: 12px;
+  }
+  
+  /* ===============================
+     React-Select / Dash Dropdown Skin
+     =============================== */
+  
+  .dropdown .Select-control {
+    background-color: #0d0d0d;
+    border: 1px solid var(--border-weak);
+    color: var(--text);
+    border-radius: 0;
+    font-size: 1em;
+    padding: 8px;
+    transition: all 0.3s ease-in-out;
+  }
+  .dropdown .Select-control:hover {
+    border-color: var(--accent);
+    box-shadow: var(--ring);
+  }
+  .dropdown .Select-arrow-zone {
+    color: var(--accent);
+  }
+  .dropdown .Select-menu-outer {
+    background-color: #0d0d0d;
+    border: 1px solid var(--border-weak);
+    border-radius: 0;
+    box-shadow: var(--shadow-soft);
+    z-index: 1000;
+  }
+  .dropdown .Select-option {
+    color: var(--text);
+    background-color: #0d0d0d;
+    padding: 10px;
+    transition: background-color 0.2s ease;
+  }
+  .dropdown .Select-option:hover {
+    background-color: #1a1a1a;
+    color: #ffffff;
+  }
+  .dropdown .Select-option.is-selected {
+    background-color: var(--accent);
+    color: #000000;
+    font-weight: bold;
+  }
+  .dropdown .Select-multi-value-wrapper {
+    color: var(--text);
+  }
+  .dropdown .Select-value {
+    background-color: #1a1a1a;
+    border-radius: 2px;
+    padding: 4px 8px;
+    margin-right: 4px;
+    display: inline-block;
+    color: #f0f0f0;
+  }
+  .dropdown .Select-placeholder {
+    color: var(--text-weak);
+  }
+  
+  /* ===============================
+     Animations
+     =============================== */
+  
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(40px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes toast-life {
+    0% {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+    10% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    85% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+  
+  /* ===============================
+     Loading Overlay & Spinners
+     =============================== */
+  
+  /* Hidden by default */
+  .loading-container-container {
+    display: none;
+  }
+  
+  /* Show overlay when spinner present (modern) */
+  .loading-container-container:has(.ring-spinner) {
+    display: flex;
+    position: absolute;
+    inset: 0;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 3000;
+  }
+  
+  /* Fallback: if .ring-spinner exists inside, also show */
+  .loading-container-container .ring-spinner {
+    /* no-op here; presence triggers the rule above in modern browsers */
+  }
+  
+  .ring-spinner {
+    border: 6px solid var(--accent) !important;
+    border-top: 6px solid var(--accent) !important;
+    border-right: 6px solid var(--accent) !important;
+    width: 80px !important;
+    height: 40px !important;
+    animation: spin 0.6s linear infinite !important;
+    margin: auto !important;
+    box-shadow: var(--ring-strong) !important;
+    background: var(--surface) !important;
+  }
+  
+  .loading-container {
+    border: none !important;
+    background: transparent;
+  }
+  
+  @keyframes spin {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+  
+  .dash-spinner {
+    display: none;
+  }
+  
+  /* ===============================
+     Toast / Notifications
+     =============================== */
+  
+  .notification-badge,
+  .notification-badge-left {
+    position: fixed;
+    top: 20px;
+    background-color: rgba(168, 85, 247, 0.95);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 6px;
+    font-size: 0.95em;
+    box-shadow: var(--shadow-soft);
+    z-index: 2000;
+    max-width: 300px;
+  
+    /* hidden by default */
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  
+  .notification-badge {
+    right: 20px;
+  }
+  .notification-badge-left {
+    left: 20px;
+  }
+  
+  /* Life-cycle animation */
+  .notification-badge.show,
+  .notification-badge-left.show {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    animation: toast-life 3.2s ease forwards;
+  }
+  
+  /* ===============================
+     Badges
+     =============================== */
+  
+  .badge-container {
+    position: relative;
+    width: 100%;
+  }
+  .badge-indicator {
+    position: absolute;
+    top: 0;
+    right: 0;
+    transform: translate(50%, -50%);
+    width: 24px;
+    height: 24px;
+    background-color: var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .badge-indicator svg {
+    width: 22px;
+    height: 22px;
+    fill: black;
+    transform: translate(-1px, -2px);
+  }
+  .badge-container > .button {
+    width: 100%;
+  }
+  
